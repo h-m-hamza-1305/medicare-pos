@@ -1224,7 +1224,7 @@ Object.assign(A,{
 
 /* ---------- cloud backup/sync & custom receipt printer setup ---------- */
 const PRN_DEF={width:'80mm',phone:'',address:'',license:'',footer:'Thank you. Get well soon.',showTax:true,showDisc:true,showRx:true,autoPrint:false};
-const CLD_DEF={mode:'supabase',url:'https://pixiirxfogrkotqdliaa.supabase.co',key:'PASTE_YOUR_PUBLISHABLE_KEY_HERE',storeId:'medicare-main',autoSync:true,lastSync:0,status:''};
+const CLD_DEF={mode:'supabase',url:'https://pixiirxfogrkotqdliaa.supabase.co',key:'sb_publishable_jc3bFDBrLQ3clxOkbbuNWA_ND9qgOMm',storeId:'medicare-main',autoSync:true,lastSync:0,status:''};
 const PRN=()=>({...PRN_DEF,...(DB.printer||{})});
 const CLD=()=>{const u=DB.cloud||{};return{...CLD_DEF,...u,mode:(u.mode&&u.mode!=='off')?u.mode:CLD_DEF.mode,url:u.url||CLD_DEF.url,key:(u.key&&!u.key.includes('PASTE_YOUR_'))?u.key:CLD_DEF.key}};
 const SUPA_SQL=`create table if not exists pharmacy_backups (
