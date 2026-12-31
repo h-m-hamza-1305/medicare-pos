@@ -4188,7 +4188,7 @@ invTable=function(){
  const slice=matches.slice(start,start+INV_PAGE_SIZE);
 
  const pager=`<div class="pager">
-  <div><b>${total.toLocaleString()}</b> item(s)${f?' matching':''} · Page <b>${INV_PAGE}</b> / <b>${pages.toLocaleString()}</b> <span class="cap-badge">100k Ready</span></div>
+  <div><b>${total.toLocaleString()}</b> item(s)${f?' matching':''} · Page <b>${INV_PAGE}</b> / <b>${pages.toLocaleString()}</b></div>
   <div class="row2">
    <button class="sm" data-a="invpg" data-p="1" ${INV_PAGE<=1?'disabled':''}>« First</button>
    <button class="sm" data-a="invpg" data-p="${INV_PAGE-1}" ${INV_PAGE<=1?'disabled':''}>‹ Prev</button>
@@ -4630,7 +4630,7 @@ invTable=function(){
  </div>`;
 
  const pager=`<div class="pager">
-  <div><b>${total.toLocaleString()}</b>${!noFilter&&total>=5000?'+':''} item(s)${INV_CAT!=='All'?' in <b>'+esc(INV_CAT)+'</b>':''}${f?' matching':''} · Page <b>${INV_PAGE}</b> / <b>${pages.toLocaleString()}</b> <span class="cap-badge">100k Ready</span></div>
+  <div><b>${total.toLocaleString()}</b>${!noFilter&&total>=5000?'+':''} item(s)${INV_CAT!=='All'?' in <b>'+esc(INV_CAT)+'</b>':''}${f?' matching':''} · Page <b>${INV_PAGE}</b> / <b>${pages.toLocaleString()}</b></div>
   <div class="row2">
    <button class="sm" data-a="invpg" data-p="1" ${INV_PAGE<=1?'disabled':''}>« First</button>
    <button class="sm" data-a="invpg" data-p="${INV_PAGE-1}" ${INV_PAGE<=1?'disabled':''}>‹ Prev</button>
