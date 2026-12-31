@@ -2406,11 +2406,15 @@ async function checkRemoteUpdate(manual){
   if(rows&&rows.length){
    REMOTE_UPD=rows[0];
    if(REMOTE_UPD.announcement&&DB.upd)DB.upd.announcement=REMOTE_UPD.announcement;
-   if(verGt(REMOTE_UPD.version,APP_VER_V3)){
-    if(manual)toast('New update available: v'+REMOTE_UPD.version);
+   const curV=(typeof APP_VER_V7!=='undefined'?APP_VER_V7:APP_VER_V3);
+   if(verGt(REMOTE_UPD.version,curV)){
+    if(manual){
+     if(DB.upd){delete DB.upd.dismissedVer;delete DB.upd.seenVer;save();}
+     toast('New update available: v'+REMOTE_UPD.version);
+    }
     render();
    }else if(manual){
-    toast('You are on the latest version (v'+APP_VER_V3+')');
+    toast('You are on the latest version (v'+curV+')');
    }
    return REMOTE_UPD;
   }
@@ -2559,7 +2563,10 @@ render=function(){
  }
  // Show remote update banner if a newer version is published
  const view=$('#view');
- if(view&&REMOTE_UPD&&verGt(REMOTE_UPD.version,APP_VER_V3)&&!$('#updBanner')){
+ const _curV=(typeof APP_VER_V7!=='undefined'?APP_VER_V7:APP_VER_V3);
+ const _seenV=(DB.upd&&DB.upd.seenVer)||'';
+ const _disV=(DB.upd&&DB.upd.dismissedVer)||'';
+ if(view&&REMOTE_UPD&&verGt(REMOTE_UPD.version,_curV)&&REMOTE_UPD.version!==_seenV&&REMOTE_UPD.version!==_disV&&!$('#updBanner')){
   const bn=document.createElement('div');
   bn.id='updBanner';
   bn.className='upd-banner';
@@ -2695,16 +2702,38 @@ Object.assign(A,{
   }catch(e){toast('Could not publish update (run v3 SQL in Supabase)')}
  },
  chkupd(){checkRemoteUpdate(true)},
- applyupd(){
+ async applyupd(){
+  const ver=REMOTE_UPD&&REMOTE_UPD.version?REMOTE_UPD.version:'';
+  if(ver){DB.upd=DB.upd||{};DB.upd.seenVer=ver;delete DB.upd.dismissedVer;}
+  save();
+  if(CLD().mode!=='off'&&navigator.onLine){try{cloudPush(true)}catch(e){}}
+  const bn=$('#updBanner');if(bn)bn.remove();
   if(REMOTE_UPD&&REMOTE_UPD.download_url&&REMOTE_UPD.download_url.startsWith('http')){
-   save();
-   if(CLD().mode!=='off'&&navigator.onLine)cloudPush(true);
    location.href=REMOTE_UPD.download_url;
-  }else{
-   location.reload(true);
+   return;
   }
+  toast('Updating to latest version...');
+  try{
+   if('caches' in window){
+    const keys=await caches.keys();
+    await Promise.all(keys.map(k=>caches.delete(k)));
+   }
+   if('serviceWorker' in navigator){
+    const regs=await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(r=>r.update().catch(()=>{})));
+   }
+  }catch(e){}
+  const base=location.href.split('#')[0].split('?')[0];
+  location.replace(base+'?u='+Date.now()+(location.hash||''));
  },
- dismissupd(){const b=$('#updBanner');if(b)b.remove()},
+ dismissupd(){
+  if(REMOTE_UPD&&REMOTE_UPD.version){
+   DB.upd=DB.upd||{};
+   DB.upd.dismissedVer=REMOTE_UPD.version;
+   save();
+  }
+  const b=$('#updBanner');if(b)b.remove();
+ },
  expupd(){
   const pack={
    type:'medicare_update_pack',
