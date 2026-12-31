@@ -507,6 +507,21 @@ button.sm{border-radius:8px}
 
 #main{min-width:0;max-width:100%;overflow-x:hidden}
 .cat-stat-meta{word-break:break-word}
+
+/* ---------- Settings Tab & Full Theme System ---------- */
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:10px 0 4px}
+.th-swatch{display:flex;align-items:center;gap:9px;padding:10px 11px;border:1.5px solid var(--bd);border-radius:11px;background:var(--card);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s,transform .12s;min-height:46px}
+.th-swatch:hover{border-color:var(--pri);transform:translateY(-1px)}
+.th-swatch.on{border-color:var(--pri);background:var(--pri2);box-shadow:0 0 0 2px color-mix(in srgb,var(--pri) 22%,transparent)}
+.th-dot{width:22px;height:22px;border-radius:50%;flex-shrink:0;border:2px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.th-seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.th-seg button{flex:1;min-width:105px;font-weight:600}
+.th-seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.th-preview{border:1px solid var(--bd);background:var(--bg);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+html[data-radius="sharp"] .card,html[data-radius="sharp"] .tbl,html[data-radius="sharp"] .mbox,html[data-radius="sharp"] .th-preview{border-radius:4px}
+html[data-radius="sharp"] button,html[data-radius="sharp"] input,html[data-radius="sharp"] select,html[data-radius="sharp"] .th-swatch{border-radius:4px}
+html[data-radius="soft"] .card,html[data-radius="soft"] .tbl,html[data-radius="soft"] .mbox,html[data-radius="soft"] .th-preview{border-radius:18px}
+html[data-radius="soft"] button,html[data-radius="soft"] input,html[data-radius="soft"] select,html[data-radius="soft"] .th-swatch{border-radius:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -538,7 +553,7 @@ button.sm{border-radius:8px}
 <script>
 const KEY='medicare_pos_v1', CUR='Rs ';
 
-const PAGES=[['dash','🏠','Dashboard',0],['pos','🧾','Billing',0],['stock','📦','Inventory',0],['sales','💵','Sales & Returns',0],['khata','📒','Khata & Expenses',0],['reord','🛒','Reorder list',0],['buy','🚚','Purchases',1],['close','🧮','Day close',1],['rep','📈','Reports',1],['bk','💾','Backup',1]];
+const PAGES=[['dash','🏠','Dashboard',0],['pos','🧾','Billing',0],['stock','📦','Inventory',0],['sales','💵','Sales & Returns',0],['khata','📒','Khata & Expenses',0],['reord','🛒','Reorder list',0],['buy','🚚','Purchases',1],['close','🧮','Day close',1],['rep','📈','Reports',1],['bk','💾','Backup',1],['settings','⚙️','Settings',0]];
 const FIELDS=[['name','Item name'],['generic','Generic / salt'],['brand','Brand / maker'],['cat','Type',['Tablet','Capsule','Syrup','Drops','Injection','Cream','Inhaler','Surgical']],['base','Base unit (tab, ml, vial)'],['packName','Pack name (Strip, Box, Bottle)'],['packSize','Base units per pack'],['loose','Allow loose sale',['1','0']],['cost','Cost per pack (Rs)'],['mrp','MRP per pack (Rs)'],['tax','Tax / GST %'],['reorder','Reorder level (packs)'],['rack','Rack / shelf'],['barcode','Barcode']];
 const SEED=[
 ['Paracetamol 500 mg','Paracetamol','Medicare','Tablet','tab','Strip',10,1,28,45,0,20,'A1-03','8901000001',[['PM2601',-10,4],['PM2612',15,12],['PM2703',300,18]]],
@@ -1569,9 +1584,9 @@ const APP_VER='2.0', SCHEMA_VER=2;
 const DEV_KEY='medicare_device_id', WS_KEY='medicare_active_ws', DIRTY_KEY='medicare_dirty_sync';
 const ROLE_LABELS={admin:'Admin',cashier:'Cashier',pharmacist:'Pharmacist / Stock'};
 const ROLE_PAGES={
- admin:['dash','pos','stock','sales','khata','reord','buy','close','rep','bk'],
- cashier:['dash','pos','sales','khata','reord'],
- pharmacist:['dash','pos','stock','buy','reord']
+ admin:['dash','pos','stock','sales','khata','reord','buy','close','rep','bk','settings'],
+ cashier:['dash','pos','sales','khata','reord','settings'],
+ pharmacist:['dash','pos','stock','buy','reord','settings']
 };
 
 let CUR_USER=null; // {id,name,role,pin}
@@ -6059,6 +6074,182 @@ setInterval(()=>{
 },12000);
 
 updateShopName();updateFpBtn();
+
+/* ---------- Settings Tab: Full Theme Manager ---------- */
+const THEME_CFG_KEY='medicare_theme_cfg_v1';
+const THEME_PRESETS=[
+ {id:'teal',name:'Teal Medical',light:'#0b6b62',dark:'#2dd4bf'},
+ {id:'ocean',name:'Ocean Blue',light:'#0369a1',dark:'#38bdf8'},
+ {id:'emerald',name:'Emerald',light:'#047857',dark:'#34d399'},
+ {id:'indigo',name:'Royal Indigo',light:'#4338ca',dark:'#818cf8'},
+ {id:'amber',name:'Sunset Amber',light:'#b45309',dark:'#fbbf24'},
+ {id:'rose',name:'Crimson Rose',light:'#be123c',dark:'#fb7185'}
+];
+const FONT_SCALES=[
+ {id:'13px',label:'Compact'},
+ {id:'14px',label:'Normal'},
+ {id:'15.5px',label:'Large'},
+ {id:'17px',label:'Extra Large'}
+];
+const RADIUS_MODES=[
+ {id:'rounded',label:'Rounded'},
+ {id:'sharp',label:'Sharp'},
+ {id:'soft',label:'Soft'}
+];
+function getThemeCfg(){
+ try{
+  const raw=localStorage.getItem(THEME_CFG_KEY);
+  const d=raw?JSON.parse(raw):{};
+  return {
+   mode:(d.mode==='light'||d.mode==='dark'||d.mode==='system')?d.mode:(localStorage.getItem(THEME_KEY)||'system'),
+   preset:d.preset||'teal',
+   customHex:/^#[0-9a-fA-F]{6}$/.test(d.customHex||'')?d.customHex:'',
+   fontSize:d.fontSize||'14px',
+   radius:d.radius||'rounded'
+  };
+ }catch(e){
+  return {mode:localStorage.getItem(THEME_KEY)||'system',preset:'teal',customHex:'',fontSize:'14px',radius:'rounded'};
+ }
+}
+function isEffDark(mode){
+ if(mode==='dark')return true;
+ if(mode==='light')return false;
+ return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function applyFullTheme(cfg){
+ const c={...getThemeCfg(),...(cfg||{})};
+ try{localStorage.setItem(THEME_CFG_KEY,JSON.stringify(c))}catch(e){}
+ if(c.mode==='dark'||c.mode==='light'){
+  document.documentElement.setAttribute('data-theme',c.mode);
+  try{localStorage.setItem(THEME_KEY,c.mode)}catch(e){}
+ }else{
+  document.documentElement.removeAttribute('data-theme');
+  try{localStorage.removeItem(THEME_KEY)}catch(e){}
+ }
+ const dark=isEffDark(c.mode);
+ const p=THEME_PRESETS.find(x=>x.id===c.preset)||THEME_PRESETS[0];
+ const accent=c.customHex||(dark?p.dark:p.light);
+ const root=document.documentElement;
+ root.style.setProperty('--pri',accent);
+ root.style.setProperty('--pri2','color-mix(in srgb, '+accent+' '+(dark?'20%':'14%')+', transparent)');
+ if(document.body)document.body.style.fontSize=c.fontSize;
+ if(c.radius==='sharp'||c.radius==='soft')root.setAttribute('data-radius',c.radius);
+ else root.removeAttribute('data-radius');
+ const tbtn=document.querySelector('[data-a="toggletheme"]');
+ if(tbtn)tbtn.textContent=dark?'☀️':'🌙';
+}
+if(window.matchMedia){
+ const _mqDark=window.matchMedia('(prefers-color-scheme: dark)');
+ const _onSys=()=>{if(getThemeCfg().mode==='system')applyFullTheme()};
+ if(_mqDark.addEventListener)_mqDark.addEventListener('change',_onSys);
+}
+// Keep header toggle button synced with full theme config
+A.toggletheme=function(){
+ const cfg=getThemeCfg();
+ const next=isEffDark(cfg.mode)?'light':'dark';
+ applyFullTheme({mode:next});
+ render();
+};
+Object.assign(A,{
+ thmode(d){applyFullTheme({mode:d.v});render()},
+ thpreset(d){applyFullTheme({preset:d.v,customHex:''});render()},
+ thfont(d){applyFullTheme({fontSize:d.v});render()},
+ thradius(d){applyFullTheme({radius:d.v});render()},
+ threset(){
+  applyFullTheme({mode:'system',preset:'teal',customHex:'',fontSize:'14px',radius:'rounded'});
+  toast('Theme reset to default');
+  render();
+ }
+});
+document.addEventListener('input',e=>{
+ if(e.target&&e.target.id==='thCustomColor'){
+  applyFullTheme({customHex:e.target.value,preset:'custom'});
+  const lbl=document.getElementById('thCustomHex');
+  if(lbl)lbl.textContent=e.target.value.toUpperCase();
+ }
+});
+V.settings=function(){
+ const c=getThemeCfg();
+ const dark=isEffDark(c.mode);
+ const p=THEME_PRESETS.find(x=>x.id===c.preset)||THEME_PRESETS[0];
+ const activeHex=c.customHex||(dark?p.dark:p.light);
+ const curV=(typeof APP_VER_V7!=='undefined'?APP_VER_V7:(typeof APP_VER_V3!=='undefined'?APP_VER_V3:'8.0'));
+ return `
+ <div class="card">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+   <div>
+    <h2 style="margin:0;font-size:18px">⚙️ Settings</h2>
+    <div class="mut">Customize appearance, colors, font size &amp; layout for this device.</div>
+   </div>
+   <button class="sm" data-a="threset">↺ Reset Default</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <b>🌗 Appearance Mode</b>
+  <div class="mut">Choose Light, Dark, or follow your device automatically.</div>
+  <div class="th-seg">
+   <button class="${c.mode==='light'?'on':''}" data-a="thmode" data-v="light">☀️ Light</button>
+   <button class="${c.mode==='dark'?'on':''}" data-a="thmode" data-v="dark">🌙 Dark</button>
+   <button class="${c.mode==='system'?'on':''}" data-a="thmode" data-v="system">💻 System Auto</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <b>🎨 Color Theme</b>
+  <div class="mut">Select a preset accent color or pick your own custom brand color.</div>
+  <div class="th-grid">
+   ${THEME_PRESETS.map(x=>{
+    const col=dark?x.dark:x.light;
+    const on=!c.customHex&&c.preset===x.id;
+    return `<button class="th-swatch ${on?'on':''}" data-a="thpreset" data-v="${x.id}">
+     <span class="th-dot" style="background:${col}"></span>
+     <span style="font-size:13px;font-weight:600">${x.name}</span>
+    </button>`;
+   }).join('')}
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--bd);flex-wrap:wrap">
+   <label style="display:flex;align-items:center;gap:10px;width:auto;margin:0;cursor:pointer">
+    <input id="thCustomColor" type="color" value="${activeHex}" style="width:46px;height:38px;padding:2px;cursor:pointer">
+    <span><b>Custom Color</b><br><span class="mut" id="thCustomHex">${activeHex.toUpperCase()}</span></span>
+   </label>
+  </div>
+ </div>
+
+ <div class="g">
+  <div class="card">
+   <b>🔤 Text Size</b>
+   <div class="mut">Adjust readability across Billing &amp; Inventory.</div>
+   <div class="th-seg">
+    ${FONT_SCALES.map(f=>`<button class="sm ${c.fontSize===f.id?'on':''}" data-a="thfont" data-v="${f.id}">${f.label}</button>`).join('')}
+   </div>
+  </div>
+  <div class="card">
+   <b>▢ Corner Style</b>
+   <div class="mut">Switch card &amp; button border roundness.</div>
+   <div class="th-seg">
+    ${RADIUS_MODES.map(r=>`<button class="sm ${c.radius===r.id?'on':''}" data-a="thradius" data-v="${r.id}">${r.label}</button>`).join('')}
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <b>👁️ Live Preview</b>
+  <div class="th-preview">
+   <div>
+    <div style="font-weight:700;font-size:15px">💊 ${esc(SHOP())}</div>
+    <div class="mut">Mode: <b>${c.mode.toUpperCase()}</b> · Accent: <b>${activeHex.toUpperCase()}</b> · App v${esc(curV)}</div>
+   </div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span class="tag">Active Theme</span>
+    <button class="pri sm" type="button">Primary Button</button>
+    <button class="sm" type="button">Secondary</button>
+   </div>
+  </div>
+ </div>
+ `;
+};
+applyFullTheme();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
