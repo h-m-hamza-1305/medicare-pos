@@ -1,0 +1,25 @@
+{
+  "name": "MediCare Pharmacy \u00b7 POS & Inventory",
+  "short_name": "MediCare POS",
+  "description": "Pharmacy billing, batch and expiry stock tracking, khata, reports, and offline-first multi-device sync.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f6f4",
+  "theme_color": "#0b6b62",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
