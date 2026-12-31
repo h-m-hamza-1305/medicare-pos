@@ -1,4 +1,4 @@
-const CACHE = 'medicare-pos-v11';
+const CACHE = 'medicare-pos-v12';
 const CORE = [
   './',
   './index.html',
